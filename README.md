@@ -15,16 +15,26 @@ A round trip costs roughly 30 bps (10 bps fee + 5 bps slippage + pool
 impact, twice), so the bot only takes confirmed swings and otherwise
 sits in cash:
 
-- **Entry**: a symbol qualifies when its close is above its 90-bar
-  moving average, its 240-bar momentum is at least +0.40% and its
-  60-bar momentum is at least +0.10%. Qualifying symbols are ranked by
+- **Entry**: a symbol qualifies when its close is above its 120-bar
+  moving average, its 240-bar momentum is at least +0.50% and its
+  60-bar momentum is at least +0.15%. Qualifying symbols are ranked by
   240-bar momentum and the strongest fill the free slots — at most two
   positions, each sized at 45% of equity (the race caps one position
-  at 50% of equity).
-- **Exit**: -1.2% stop from the fill price, -1.0% trailing stop from
-  the position's peak close, or a trend break (close back under the
-  90-bar average with negative 60-bar momentum). An 8-bar cooldown
-  per symbol follows every exit.
+  at 50% of equity). Positions are built in two tranches (55% of
+  target, then the rest one bar later if the symbol is still above
+  its average).
+- **Exit**: -2.5% stop from the average fill price, a -2.2% trailing
+  stop armed after +1.0% profit, or a confirmed trend break (close
+  0.2% under the 120-bar average with 60-bar momentum below -0.15%,
+  after at least 30 bars held). Exits are tranched too: half on the
+  trigger, the rest one bar later. An 8-bar cooldown per symbol
+  follows a full exit.
+
+v1 (90-bar average, tight -1.2%/-1.0% exits) lost -13.65 USDC on the
+official dev grade — noise fired its exits and fees ate the drift.
+v2's slower trend reference, wider exits and tranched orders were
+tuned against an offline replay of the dev window that replicates
+the harness fill model.
 
 All decisions are integer arithmetic on raw price units: no randomness,
 no wall clock, no network — the same bars always produce the same orders.
